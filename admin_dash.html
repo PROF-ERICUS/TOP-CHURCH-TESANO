@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Top Ministries International</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: #f8f9fa; }
+
+  header { 
+    background-color:#f71717; color: white; padding: 1rem; position: fixed; top: 0; width: 100%; z-index: 1000; 
+    display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; transition: all 0.3s ease; 
+  }
+  header.shrink { padding: 0.5rem 1rem; }
+  header h3 { margin: 0; font-size: 1.5rem; transition: all 0.3s ease; }
+  header.shrink h3 { font-size: 1.2rem; }
+  nav a { margin: 0 0.5rem; }
+
+  main { flex: 1 0 auto; padding: 120px 15px 20px; max-width: 1000px; margin: auto; }
+  .card { margin-bottom: 20px; }
+  footer { flex-shrink: 0; background-color: #343a40; color: white; padding: 1rem; text-align: center; }
+  
+  #backToTop {
+    position: fixed; bottom: 40px; right: 20px; display: none; z-index: 999;
+    border-radius: 50%; width: 45px; height: 45px; font-size: 24px; line-height: 1; padding: 0;
+  }
+
+  .loading { opacity: 0.6; pointer-events: none; }
+  .spinner-border-sm { width: 1rem; height: 1rem; }
+
+  @media(max-width: 576px){
+    nav { width: 100%; text-align: center; margin-top: 0.5rem; }
+    nav a { display: inline-block; margin: 0.25rem 0.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h3>Admin Dashboard</h3>
+  <nav>
+    <a href="index.html" class="btn btn-light btn-sm">Home</a>
+    <a href="registration.html" class="btn btn-light btn-sm">Register</a>
+    <a href="admin_dash.html" class="btn btn-light btn-sm">Admin Dashboard</a>
+    <a href="session.html" class="btn btn-light btn-sm">Attendance</a>
+  </nav>
+</header>
+
+<main>
+  <h2 class="text-center mb-4">📋 Admin Dashboard</h2>
+
+  <!-- Dashboard Stats -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card bg-primary text-white">
+        <div class="card-body text-center">
+          <h4 id="totalMembers">-</h4>
+          <p>Total Members</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-success text-white">
+        <div class="card-body text-center">
+          <h4 id="todayAttendance">-</h4>
+          <p>Today's Attendance</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-info text-white">
+        <div class="card-body text-center">
+          <h4 id="sessionStatus">-</h4>
+          <p>Session Status</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registration Control -->
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title">Registration Control</h5>
+      <p>Status: <span id="regStatus" class="badge bg-success">Open</span></p>
+      <button id="toggleRegBtn" class="btn btn-warning">Close Registration</button>
+    </div>
+  </div>
+
+  <!-- Session Control -->
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title">Attendance Session</h5>
+      <div class="mb-3">
+        <label>Date</label>
+        <input type="date" id="sessionDate" class="form-control">
+      </div>
+      <div class="mb-3">
+        <label>Time</label>
+        <input type="time" id="sessionTime" class="form-control">
+      </div>
+      <button id="startSessionBtn" class="btn btn-primary w-100">
+        <span id="startText">Start Session</span>
+        <span id="startSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+      </button>
+      <button id="closeSessionBtn" class="btn btn-danger w-100 mt-2">
+        <span id="closeText">Close Session</span>
+        <span id="closeSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+      </button>
+      <div id="sessionMsg" class="mt-2"></div>
+    </div>
+  </div>
+
+  <!-- Member Management -->
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title">Members Management</h5>
+      <div class="mb-3">
+        <input type="text" id="searchMembers" placeholder="Search members..." class="form-control mb-2">
+        <button id="searchBtn" class="btn btn-outline-primary">Search</button>
+        <button id="loadAllBtn" class="btn btn-outline-secondary ms-2">Load All</button>
+      </div>
+      <ul id="memberList" class="list-group mb-3"></ul>
+      
+      <h6>Add New Member</h6>
+      <div class="mb-3">
+        <input type="text" id="memberName" placeholder="Full Name" class="form-control mb-2">
+        <input type="text" id="memberRole" placeholder="Role" class="form-control mb-2">
+        <input type="text" id="memberPhone" placeholder="Phone" class="form-control mb-2">
+        <input type="email" id="memberEmail" placeholder="Email (optional)" class="form-control mb-2">
+        <select id="memberGender" class="form-select mb-2">
+          <option value="">Select Gender...</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+        <button id="addMemberBtn" class="btn btn-success w-100">
+          <span id="addText">Add Member</span>
+          <span id="addSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+        </button>
+        <div id="addMsg" class="mt-2"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  &copy; <span id="year"></span> Top Ministries International. All Rights Reserved. | 
+  Contact: info@topministries.com
+</footer>
+
+<button id="backToTop" class="btn btn-primary" title="Back to Top">↑</button>
+
+<script>
+  const API_BASE = '/church-attendance/api'; // Change this to your API URL
+
+  // Shrink header on scroll & Back to Top button
+  const header = document.querySelector("header");
+  const backToTop = document.getElementById("backToTop");
+  window.addEventListener("scroll", () => {
+    if(window.scrollY > 50) header.classList.add("shrink");
+    else header.classList.remove("shrink");
+    backToTop.style.display = window.scrollY > 200 ? "block" : "none";
+  });
+  backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // Elements
+  const regStatus = document.getElementById("regStatus");
+  const toggleRegBtn = document.getElementById("toggleRegBtn");
+  const memberList = document.getElementById("memberList");
+  const addMsg = document.getElementById("addMsg");
+  const sessionMsg = document.getElementById("sessionMsg");
+
+  let currentMembers = [];
+  let registrationOpen = true;
+
+  // Load dashboard data
+  async function loadDashboardData() {
+    try {
+      const response = await fetch(`${API_BASE}/admin/dashboard`);
+      const data = await response.json();
+      
+      if (!data.error) {
+        document.getElementById('totalMembers').textContent = data.data.totalMembers;
+        document.getElementById('todayAttendance').textContent = data.data.todayAttendance;
+        document.getElementById('sessionStatus').textContent = data.data.todaySession?.is_open ? 'Open' : 'Closed';
+        
+        registrationOpen = data.data.registrationOpen;
+        renderRegStatus();
+      }
+    } catch (error) {
+      console.error('Error loading dashboard:', error);
+    }
+  }
+
+  // Load all members
+  async function loadMembers() {
+    try {
+      memberList.innerHTML = '<li class="list-group-item">Loading...</li>';
+      
+      const response = await fetch(`${API_BASE}/members/list`);
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.message);
+      }
+      
+      currentMembers = data.data;
+      renderMembers(currentMembers);
+    } catch (error) {
+      memberList.innerHTML = `<li class="list-group-item text-danger">Error: ${error.message}</li>`;
+    }
+  }
+
+  // Search members
+  async function searchMembers(query) {
+    if (!query.trim()) {
+      loadMembers();
+      return;
+    }
+    
+    try {
+      memberList.innerHTML = '<li class="list-group-item">Searching...</li>';
+      
+      const response = await fetch(`${API_BASE}/members/search?q=${encodeURIComponent(query)}`);
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.message);
+      }
+      
+      renderMembers(data.data);
+    } catch (error) {
+      memberList.innerHTML = `<li class="list-group-item text-danger">Error: ${error.message}</li>`;
+    }
+  }
+
+  // Render members list
+  function renderMembers(members) {
+    memberList.innerHTML = "";
+    if (!members.length) {
+      memberList.innerHTML = `<li class="list-group-item">No members found.</li>`;
+      return;
+    }
+    
+    members.forEach((m) => {
+      const li = document.createElement("li");
+      li.className = "list-group-item d-flex justify-content-between align-items-center flex-wrap";
+      li.innerHTML = `
+        <div>
+          <strong>${m.fullName}</strong> (${m.role || "Member"}) - ${m.phone}
+          ${m.email ? `<br><small class="text-muted">${m.email}</small>` : ''}
+        </div>
+        <button class="btn btn-sm btn-danger mt-1 mt-sm-0" onclick="deleteMember(${m.id}, '${m.fullName}')">Delete</button>
+      `;
+      memberList.appendChild(li);
+    });
+  }
+
+  // Delete member
+  async function deleteMember(id, name) {
+    if (!confirm(`Delete ${name}?`)) return;
+    
+    try {
+      const response = await fetch(`${API_BASE}/members/delete`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.message);
+      }
+      
+      loadMembers(); // Reload list
+      loadDashboardData(); // Update stats
+    } catch (error) {
+      alert('Error deleting member: ' + error.message);
+    }
+  }
+
+  // Registration status
+  function renderRegStatus() {
+    regStatus.innerHTML = `<span class="badge ${registrationOpen ? "bg-success" : "bg-danger"}">
+      ${registrationOpen ? "Open" : "Closed"}</span>`;
+    toggleRegBtn.textContent = registrationOpen ? "Close Registration" : "Open Registration";
+  }
+
+  // Toggle registration
+  toggleRegBtn.onclick = async () => {
+    try {
+      const response = await fetch(`${API_BASE}/admin/toggle-registration`, {
+        method: 'POST'
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.message);
+      }
+      
+      registrationOpen = data.data.registrationOpen;
+      renderRegStatus();
+    } catch (error) {
+      alert('Error toggling registration: ' + error.message);
+    }
+  };
+
+  // Add member
+  document.getElementById("addMemberBtn").onclick = async () => {
+    if (!registrationOpen) return alert("Registration is closed.");
+    
+    const name = document.getElementById("memberName").value.trim();
+    const role = document.getElementById("memberRole").value.trim();
+    const phone = document.getElementById("memberPhone").value.trim();
+    const email = document.getElementById("memberEmail").value.trim();
+    const gender = document.getElementById("memberGender").value;
+    
+    if (!name || !phone || !gender || !role) {
+      return alert("Name, phone, gender, and role are required.");
+    }
+
+    // Show loading
+    const addBtn = document.getElementById("addMemberBtn");
+    const addText = document.getElementById("addText");
+    const addSpinner = document.getElementById("addSpinner");
+    addBtn.classList.add('loading');
+    addText.textContent = 'Adding...';
+    addSpinner.classList.remove('d-none');
+
+    try {
+      const response = await fetch(`${API_BASE}/members/create`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fullName: name, role, phone, email, gender })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.message);
+      }
+      
+      // Clear form
+      document.getElementById("memberName").value = "";
+      document.getElementById("memberRole").value = "";
+      document.getElementById("memberPhone").value = "";
+      document.getElementById("memberEmail").value = "";
+      document.getElementById("memberGender").value = "";
+      
+      addMsg.innerHTML = `<div class="alert alert-success">✅ Member added successfully.</div>`;
+      setTimeout(() => addMsg.innerHTML="", 4000);
+      
+      loadMembers(); // Reload list
+      loadDashboardData(); // Update stats
+    } catch (error) {
+      addMsg.innerHTML = `<div class="alert alert-danger">❌ ${error.message}</div>`;
+      setTimeout(() => addMsg.innerHTML="", 4000);
+    } finally {
+      // Reset loading state
+      addBtn.classList.remove('loading');
+      addText.textContent = 'Add Member';
+      addSpinner.classList.add('d-none');
+    }
+  };
+
+  // Session management
+  document.getElementById("startSessionBtn").onclick = async () => {
+    const date = document.getElementById("sessionDate").value;
+    const time = document.getElementById("sessionTime").value;
+    
+    if (!date || !time) return alert("Set both date and time");
+
+    const startBtn = document.getElementById("startSessionBtn");
+    startBtn.classList.add('loading');
+    document.getElementById("startText").textContent = 'Starting...';
+    document.getElementById("startSpinner").classList.remove('d-none');
+
+    try {
+      const response = await fetch(`${API_BASE}/session/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionDate: date, sessionTime: time })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.message);
+      }
+      
+      sessionMsg.innerHTML = "<div class='alert alert-success'>✅ Session started!</div>";
+      loadDashboardData(); // Update stats
+    } catch (error) {
+      sessionMsg.innerHTML = `<div class='alert alert-danger'>❌ ${error.message}</div>`;
+    } finally {
+      startBtn.classList.remove('loading');
+      document.getElementById("startText").textContent = 'Start Session';
+      document.getElementById("startSpinner").classList.add('d-none');
+    }
+  };
+
+  document.getElementById("closeSessionBtn").onclick = async () => {
+    const date = document.getElementById("sessionDate").value || new Date().toISOString().split('T')[0];
+    
+    const closeBtn = document.getElementById("closeSessionBtn");
+    closeBtn.classList.add('loading');
+    document.getElementById("closeText").textContent = 'Closing...';
+    document.getElementById("closeSpinner").classList.remove('d-none');
+
+    try {
+      const response = await fetch(`${API_BASE}/session/close`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionDate: date })
+      });
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.message);
+      }
+      
+      sessionMsg.innerHTML = "<div class='alert alert-warning'>⚠️ Session closed.</div>";
+      loadDashboardData(); // Update stats
+    } catch (error) {
+      sessionMsg.innerHTML = `<div class='alert alert-danger'>❌ ${error.message}</div>`;
+    } finally {
+      closeBtn.classList.remove('loading');
+      document.getElementById("closeText").textContent = 'Close Session';
+      document.getElementById("closeSpinner").classList.add('d-none');
+    }
+  };
+
+  // Search functionality
+  document.getElementById("searchBtn").onclick = () => {
+    const query = document.getElementById("searchMembers").value.trim();
+    searchMembers(query);
+  };
+
+  document.getElementById("loadAllBtn").onclick = () => {
+    document.getElementById("searchMembers").value = "";
+    loadMembers();
+  };
+
+  document.getElementById("searchMembers").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      document.getElementById("searchBtn").click();
+    }
+  });
+
+  // Initialize
+  document.getElementById("sessionDate").value = new Date().toISOString().split('T')[0];
+  document.getElementById("sessionTime").value = new Date().toTimeString().slice(0,5);
+  
+  loadDashboardData();
+  loadMembers();
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

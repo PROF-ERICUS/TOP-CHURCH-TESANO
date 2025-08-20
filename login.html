@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Top Ministries International</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+    }
+    .logo {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .spinner-border-sm {
+      width: 1rem;
+      height: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card shadow">
+  <div class="card-header bg-warning text-dark text-center">
+    <img src="images/download.jpg" alt="Church Logo" class="logo">
+    <h5 class="mb-0">Top Ministries International</h5>
+  </div>
+  <div class="card-body">
+    <form action="auth_api.php" method="POST" id="adminLoginForm">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" class="form-control" id="username" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" required>
+      </div>
+      <button type="submit" class="btn btn-warning w-100" id="loginBtn">
+        <span id="loginText">Login</span>
+        <span id="loginSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+      </button>
+      <div id="errorMsg" class="alert alert-danger mt-3 d-none"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const API_BASE = '/church-attendance/api'; // Change this to your API URL
+
+  document.getElementById("adminLoginForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const loginBtn = document.getElementById("loginBtn");
+    const loginText = document.getElementById("loginText");
+    const loginSpinner = document.getElementById("loginSpinner");
+    const errorMsg = document.getElementById("errorMsg");
+
+    if (!username || !password) {
+      showError("Please enter both username and password");
+      return;
+    }
+
+    // Show loading state
+    loginBtn.classList.add('loading');
+    loginText.textContent = 'Logging in...';
+    loginSpinner.classList.remove('d-none');
+    errorMsg.classList.add('d-none');
+
+    try {
+      const response = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: username,
+          password: password
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.message);
+      }
+
+      // Store session info (you might want to use sessionStorage for better security)
+      localStorage.setItem("isAdmin", "true");
+      localStorage.setItem("adminToken", data.data.token);
+      localStorage.setItem("adminUser", data.data.username);
+
+      // Redirect to admin dashboard
+      window.location.href = "admin_dash.html";
+
+    } catch (error) {
+      showError(error.message);
+    } finally {
+      // Reset loading state
+      loginBtn.classList.remove('loading');
+      loginText.textContent = 'Login';
+      loginSpinner.classList.add('d-none');
+    }
+  });
+
+  function showError(message) {
+    const errorMsg = document.getElementById("errorMsg");
+    errorMsg.textContent = message;
+    errorMsg.classList.remove('d-none');
+  }
+
+  // Auto-focus username field
+  document.getElementById("username").focus();
+
+  // Enter key support for password field
+  document.getElementById("password").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+      document.getElementById("adminLoginForm").dispatchEvent(new Event('submit'));
+    }
+  });
+</script>
+
+</body>
+</html>
